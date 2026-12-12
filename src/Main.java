@@ -7,5 +7,6 @@ public class Main {
         System.out.printf("%.4f\n", model.laplace("aac"));
         System.out.printf("%.4f\n", model.laplace("aaa"));
         System.out.printf("%.4f\n", model.laplace("aab"));
+        model.printLogLikelihoodTable("aabca");
     }
 }
