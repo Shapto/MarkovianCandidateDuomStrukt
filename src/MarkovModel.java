@@ -118,25 +118,37 @@ public class MarkovModel {
         return logLikelihood(sequence) / sequence.length();
     }
 
-    public void printLogLikelihoodTable(String sequence) {
+    /**
+     * Prints the log-probability table required by the assignment: for each
+     * character in the sequence, its k-character context (circular), the
+     * character, the Laplace-smoothed formula with its counts, and the natural
+     * log of the probability. Prints the total and the average log likelihood
+     * below, as in the assignment's worked example.
+     *
+     * @param  sequence the text sequence to explain
+     */
+    public void printLogLikelihoodTable(String sequence){
         String wrappedSequence = sequence + sequence.substring(0, order);
-        double totalLogLikelihood = 0.0;
         System.out.println("context   c             log probability");
         System.out.println("-----------------------------------------------");
         for (int position = 0; position < sequence.length(); position++) {
             String context = wrappedSequence.substring(position, position + order);
             char nextCharacter = wrappedSequence.charAt(position + order);
-            int followedCount = getCount(context + nextCharacter);
-            int contextCount = getCount(context);
-            double logProbability = Math.log((double) (followedCount + 1) / (contextCount + alphabetSize));
-            totalLogLikelihood += logProbability;
-
-            System.out.printf("%-9s%-7sln((%d + 1) / (%d + %d)) = %.4f%n", "\"" + context + "\"", "'" + nextCharacter + "'", followedCount, contextCount, alphabetSize, logProbability);
+            String continuation = context + nextCharacter;
+            double logProbability = Math.log(laplace(continuation));
+            System.out.printf("%-9s%-7sln((%d + 1) / (%d + %d)) = %.4f%n",
+                    "\"" + context + "\"",
+                    "'" + nextCharacter + "'",
+                    getCount(continuation),
+                    getCount(context),
+                    alphabetSize,
+                    logProbability);
         }
         System.out.println();
-        System.out.printf("     TOTAL   log likelihood    = %.4f%n", totalLogLikelihood);
-        System.out.printf("     AVERAGE log likelihood    = %.4f%n", totalLogLikelihood / sequence.length());
+        System.out.printf("     TOTAL   log likelihood    = %.4f%n", logLikelihood(sequence));
+        System.out.printf("     AVERAGE log likelihood    = %.4f%n", averageLogLikelihood(sequence));
     }
+
 
     /**
      * Returns the model's description: S on the first line, then every
@@ -153,5 +165,16 @@ public class MarkovModel {
             builder.append(String.format("%-8s%d%n", "\"" + substring + "\"", substringCounts.get(substring)));
         }
         return builder.toString();
+    }
+
+    public static void main(String[] args) {
+        int k = 2;
+        String s = "aabcabaacaac";
+        MarkovModel model = new MarkovModel(k, s);
+        System.out.println(model);
+        System.out.printf("%.4f\n", model.laplace("aac"));
+        System.out.printf("%.4f\n", model.laplace("aaa"));
+        System.out.printf("%.4f\n", model.laplace("aab"));
+        model.printLogLikelihoodTable("aabca");
     }
 }
