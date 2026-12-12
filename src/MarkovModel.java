@@ -3,9 +3,9 @@ import java.util.HashSet;
 import java.util.TreeMap;
 
 public class MarkovModel {
-    public String text; //s
-    public int order; //k
-    public int alphabetSize;
+    private final String text; //s
+    private final int order; //k
+    private final int alphabetSize;
 
     /**
      * Every sequence of length k (the contexts, N(p)) and every sequence of
@@ -176,7 +176,7 @@ public class MarkovModel {
         for (String substring : substringCounts.keySet()){
             builder.append(String.format("%-8s%d%n", "\"" + substring + "\"", substringCounts.get(substring)));
         }
-        return builder.toString();
+        return builder.toString().stripTrailing();
     }
 
     public static void main(String[] args) {
