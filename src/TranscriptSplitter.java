@@ -5,6 +5,11 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Prepares the input files for the model: reads the two training debate
+ * transcripts, removes stage directions like (APPLAUSE), and splits the
+ * remaining lines into bush.txt and kerry.txt by speaker label.
+ */
 public class TranscriptSplitter {
     private static final Pattern SPEAKER_LABEL = Pattern.compile("^([A-Z]+):\\s*(.*)$");
     private static final Pattern STAGE_NOTE = Pattern.compile("\\((APPLAUSE|LAUGHTER|CROSSTALK|OFF-MIKE|INAUDIBLE)\\)", Pattern.CASE_INSENSITIVE);

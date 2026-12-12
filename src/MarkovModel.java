@@ -51,9 +51,7 @@ public class MarkovModel {
      * end of the circular string (e.g. N(caa) with text "aabcabaacaac").
      */
     private void countSubstrings() {
-        // Wrapping the first `order` characters onto the end handles the
-        // circular counting of sequences that span the end of the string.
-        String wrappedText = text + text.substring(0, order);
+        String wrappedText = wrapAroundEnd(text, order);
         for (int length = order; length <= order + 1; length++) {
             for (int start = 0; start < text.length(); start++) {
                 String substring = wrappedText.substring(start, start + length);
@@ -93,11 +91,25 @@ public class MarkovModel {
     }
 
     /**
+     * Returns the given sequence with its first `order` characters appended to
+     * its end, so that a read near the end of the sequence wraps around the
+     * end and still sees a full context and continuation. This is where the
+     * circular treatment of text is defined, once, for both classes to use.
+     *
+     * @param sequence the sequence to wrap
+     * @param order    the number of characters wrapped around the end
+     * @return the wrapped sequence, `order` characters longer
+     */
+    public static String wrapAroundEnd(String sequence, int order) {
+        return sequence + sequence.substring(0, order);
+    }
+
+    /**
      * Log probability of each character in the sequence given its k-character context,
      * treating the sequence as circular.
      */
     public double[] logProbabilities(String sequence) {
-        String wrappedSequence = sequence + sequence.substring(0, order);
+        String wrappedSequence = wrapAroundEnd(sequence, order);
         double[] logProbabilities = new double[sequence.length()];
         for (int position = 0; position < sequence.length(); position++) {
             String contextWithNextCharacter = wrappedSequence.substring(position, position + order + 1);
@@ -128,7 +140,7 @@ public class MarkovModel {
      * @param  sequence the text sequence to explain
      */
     public void printLogLikelihoodTable(String sequence){
-        String wrappedSequence = sequence + sequence.substring(0, order);
+        String wrappedSequence = wrapAroundEnd(sequence, order);
         System.out.println("context   c             log probability");
         System.out.println("-----------------------------------------------");
         for (int position = 0; position < sequence.length(); position++) {
@@ -160,7 +172,7 @@ public class MarkovModel {
     @Override
     public String toString(){
         StringBuilder builder = new StringBuilder();
-        builder.append("S = " + calculateAlphabetSize() + "\n");
+        builder.append("S = ").append(alphabetSize).append("\n");
         for (String substring : substringCounts.keySet()){
             builder.append(String.format("%-8s%d%n", "\"" + substring + "\"", substringCounts.get(substring)));
         }

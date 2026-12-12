@@ -19,8 +19,8 @@ public class BestModel {
             double[] firstLogProbabilities = firstModel.logProbabilities(sequence);
             double[] secondLogProbabilities = secondModel.logProbabilities(sequence);
 
-            double firstAverage = firstModel.averageLogLikelihood(sequence);
-            double secondAverage = secondModel.averageLogLikelihood(sequence);
+            double firstAverage = average(firstLogProbabilities);
+            double secondAverage = average(secondLogProbabilities);
             System.out.printf("%s  %.4f  %.4f   %+.4f%n", fileName, firstAverage, secondAverage, firstAverage - secondAverage);
 
             printBiggestDifferences(sequence, order, firstLogProbabilities, secondLogProbabilities);
@@ -36,7 +36,7 @@ public class BestModel {
 
         Arrays.sort(positions, Comparator.comparingDouble((Integer position) -> Math.abs(firstLogProbabilities[position] - secondLogProbabilities[position])).reversed());
 
-        String wrappedSequence = sequence + sequence.substring(0, order);
+        String wrappedSequence = MarkovModel.wrapAroundEnd(sequence, order);
         int printedCount = Math.min(TOP_POSITION_COUNT, positions.length);
 
         for (int rank = 0; rank < printedCount; rank++) {
@@ -45,5 +45,17 @@ public class BestModel {
             double difference = firstLogProbabilities[position] - secondLogProbabilities[position];
             System.out.printf("%-10s%.3f  %.3f  %+.3f%n", "\"" + contextWithCharacter + "\"", firstLogProbabilities[position], secondLogProbabilities[position], difference);
         }
+    }
+
+    /**
+     * Returns the mean of the values, i.e. the average log probability per
+     * character, which is what the two models' fits are compared by.
+     **/
+    private static double average(double[] logProbabilities) {
+        double totalLogProbability = 0.0;
+        for (double logProbability : logProbabilities) {
+            totalLogProbability += logProbability;
+        }
+        return totalLogProbability / logProbabilities.length;
     }
 }
